@@ -24,8 +24,8 @@ if (!function_exists('coursetransit_is_course_product')) {
             return $cache[$product_id] = true;
         }
         global $wpdb;
-        $table = $wpdb->prefix . 'coursetransit_courses';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $table = esc_sql($wpdb->prefix . 'coursetransit_courses');
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifier is escaped; product ID is passed through prepare().
         $mapped = $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$table} WHERE wc_product_id = %d LIMIT 1", $product_id));
         return $cache[$product_id] = (bool) $mapped;
     }
@@ -652,6 +652,72 @@ add_filter('woocommerce_payment_complete_order_status', function ($status, $orde
     // Let Woo naturally mark it Completed
     return $has_course ? 'completed' : $status;
 }, 20, 3);
+
+
+/**
+ * Shared, authoritative payment-confirmation event for CourseTransit extensions.
+ *
+ * WooCommerce fires `woocommerce_payment_complete` after a gateway has confirmed
+ * payment and WooCommerce has recorded the order as paid. This event deliberately
+ * does not change order status or perform Moodle enrolment. Pro can consume it for
+ * Learning Plan purchases and renewal orders while keeping entitlement logic in Pro.
+ *
+ * Action:
+ *   coursetransit_woocommerce_payment_confirmed( WC_Order $order, array $context )
+ *
+ * Consumers must be idempotent: WooCommerce/gateways can retry callbacks and
+ * payment-complete notifications. Use the order ID (and line item/subscription
+ * context) as the processing key; do not assume this action runs only once.
+ */
+add_action('woocommerce_payment_complete', function ($order_id) {
+    if (!$order_id || !function_exists('wc_get_order')) {
+        return;
+    }
+
+    $order = wc_get_order($order_id);
+    if (!$order instanceof WC_Order || !$order->is_paid()) {
+        return;
+    }
+
+    $is_renewal = false;
+    $subscription_ids = [];
+
+    if (function_exists('wcs_order_contains_renewal')) {
+        try {
+            $is_renewal = (bool) wcs_order_contains_renewal($order);
+        } catch (Throwable $e) {
+            $is_renewal = false;
+        }
+    }
+
+    if (function_exists('wcs_get_subscriptions_for_order')) {
+        try {
+            $subscriptions = wcs_get_subscriptions_for_order($order, [
+                'order_type' => ['parent', 'renewal', 'switch'],
+            ]);
+            foreach ((array) $subscriptions as $subscription) {
+                if (is_object($subscription) && method_exists($subscription, 'get_id')) {
+                    $subscription_ids[] = (int) $subscription->get_id();
+                }
+            }
+        } catch (Throwable $e) {
+            // Payment confirmation remains valid even if subscription context
+            // cannot be resolved; consumers can inspect the order themselves.
+        }
+    }
+
+    $context = [
+        'order_id'          => (int) $order->get_id(),
+        'order_type'        => $is_renewal ? 'renewal' : 'standard',
+        'is_renewal'        => $is_renewal,
+        'subscription_ids'  => array_values(array_unique(array_filter($subscription_ids))),
+        'payment_method'    => (string) $order->get_payment_method(),
+        'transaction_id'    => (string) $order->get_transaction_id(),
+        'date_paid'         => $order->get_date_paid() ? $order->get_date_paid()->date('c') : '',
+    ];
+
+    do_action('coursetransit_woocommerce_payment_confirmed', $order, $context);
+}, 30, 1);
 
 /* Remove WooCommerce Reviews Tab */
 // add_filter('woocommerce_product_tabs', 'remove_reviews_tab', 98);

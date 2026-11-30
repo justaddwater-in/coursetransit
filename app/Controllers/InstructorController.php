@@ -530,30 +530,22 @@ class InstructorController extends BaseController
         }
 
         global $wpdb;
-        $table = esc_sql($wpdb->prefix . 'coursetransit_courses');
 
-        // Exclude Moodle default/system course (id = 1)
-        $where = 'WHERE moodle_id != 1';
-
-        $key = 'ct_courses_dropdown_v2_published';
-
-        $rows = wp_cache_get($key);
-
-        if ($rows === false) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-            $posts_table = esc_sql($wpdb->posts);
-            $rows = $wpdb->get_results("
-                SELECT c.id, c.fullname
-                FROM " . esc_sql($table) . " AS c
-                INNER JOIN {$posts_table} AS p ON p.ID = c.wc_product_id
-                WHERE c.moodle_id != 1
-                  AND p.post_type = 'product'
-                  AND p.post_status = 'publish'
-                ORDER BY c.fullname ASC
-            ");
-
-            wp_cache_set($key, $rows, '', 300);
-        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Read-only custom-table join; query uses fixed SQL and prepared values.
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT c.id, c.fullname
+                 FROM {$wpdb->prefix}coursetransit_courses AS c
+                 INNER JOIN {$wpdb->posts} AS p ON p.ID = c.wc_product_id
+                 WHERE c.moodle_id != %d
+                   AND p.post_type = %s
+                   AND p.post_status = %s
+                 ORDER BY c.fullname ASC",
+                1,
+                'product',
+                'publish'
+            )
+        );
 
         $data = array_map(function ($r) {
             return [

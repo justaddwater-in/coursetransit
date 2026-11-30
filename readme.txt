@@ -4,7 +4,7 @@ Tags: moodle, woocommerce, lms, elearning, course enrollment
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -125,6 +125,12 @@ Visit the [CourseTransit product page](https://justaddwater.in/products/coursetr
 12. CourseTransit course cards rendered on the live site, showing pricing and a direct link to each course.
 
 == Changelog ==
+
+= 2.1.2 =
+* Improved admin asset loading and shared course-picker handling.
+* Improved Orders and Email Templates screen presentation and navigation.
+* Improved WooCommerce integration handling and compatibility.
+* Refined logging to focus on warnings and errors, reducing routine log noise.
 
 = 2.1.1 =
 

@@ -400,6 +400,14 @@ Check:
 
 # Changelog
 
+### 2.1.2
+
+- Improved admin asset loading and shared course-picker handling.
+- Improved Orders and Email Templates screen presentation and navigation.
+- Improved WooCommerce integration handling and compatibility.
+- Refined logging to focus on warnings and errors, reducing routine log noise.
+
+
 ### 2.1.1
 
 - Fixed: A single broken or unknown-type WooCommerce order no longer causes a fatal error on the Dashboard, Orders screen, or My Courses block.
@@ -495,3 +503,8 @@ Website:
 
 ### Gutenberg Blocks Progress
 The learner blocks currently use deterministic demo progress. Future Moodle completion data can be supplied through the `coursetransit_course_progress` filter without changing block markup.
+
+
+## 2.1.3
+- Added a shared WooCommerce-confirmed payment event for CourseTransit extensions, including initial and renewal order context.
+- Kept payment verification and subscription entitlement processing separate; no new webhook endpoint or order-status override was introduced.
