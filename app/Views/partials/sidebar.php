@@ -55,6 +55,14 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
                 'url' => admin_url('admin.php?page=coursetransit&route=courses.index'),
             ],
             [
+                'route' => 'cohorts.index',
+                'icon' => 'groups',
+                'label' => __('Cohorts', 'coursetransit'),
+                'url' => '#',
+                'pro' => true,
+                'feature' => 'cohorts',
+            ],
+            [
                 'route' => 'bundles.index',
                 'icon' => 'collections_bookmark',
                 'label' => __('Bundles', 'coursetransit'),
@@ -73,6 +81,12 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
                 'icon' => 'shopping_cart',
                 'label' => __('Orders', 'coursetransit'),
                 'url' => admin_url('admin.php?page=coursetransit&route=orders.index'),
+            ],
+            [
+                'route' => 'enrollments.index',
+                'icon' => 'school',
+                'label' => __('Enrollments', 'coursetransit'),
+                'url' => admin_url('admin.php?page=coursetransit&route=enrollments.index'),
             ],
             [
                 'route' => 'emails.index',

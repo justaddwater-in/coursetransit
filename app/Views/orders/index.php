@@ -31,8 +31,14 @@ $coursetransit_order_tabs = apply_filters(
 );
 ?>
 
+<div class="page-header row no-gutters py-4" style="padding-top: 0 !important; padding-bottom: 0 !important;">
+    <div class="col-12 col-sm-6">
+        <h3 class="page-title">Orders</h3>
+    </div>
+</div>
+
 <!-- ORDER TABS -->
-<ul class="nav nav-tabs mb-3 mt-3" id="coursetransit-orders-tabs" role="tablist">
+<ul class="nav nav-tabs ct-page-tabs mb-3 mt-3" id="coursetransit-orders-tabs" role="tablist">
     <?php foreach ($coursetransit_order_tabs as $tab): ?>
         <li class="nav-item" role="presentation">
             <a
@@ -52,12 +58,6 @@ $coursetransit_order_tabs = apply_filters(
         </li>
     <?php endforeach; ?>
 </ul>
-
-<div class="page-header row no-gutters py-4" style="padding-top: 0 !important; padding-bottom: 0 !important;">
-    <div class="col-12 col-sm-6">
-        <h3 class="page-title">Orders</h3>
-    </div>
-</div>
 
 <div class="card" style="max-width: 100% !important;">
     <div class="card-body p-0 mt-2 table-responsive">

@@ -17,8 +17,11 @@ $tags = \CourseTransit\Services\EmailTemplate::getTemplateTags($selected_key);
 $tag_groups = [
     'Recipient' => ['{first_name}', '{last_name}', '{email}', '{username}', '{password}'],
     'Course & Bundle' => ['{course_name}', '{bundle_name}', '{course_count}', '{course_list}'],
-    'Account & Site' => ['{site_name}', '{login_url}', '{set_password_url}'],
+    'Purchase & Quote' => ['{total_seats}', '{order_number}', '{quote_number}'],
+    'Account & Site' => ['{site_name}', '{login_url}', '{set_password_url}', '{my_licenses_url}', '{my_quotes_url}'],
 ];
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Template-local variable used only by this included view.
+$tag_groups = apply_filters('coursetransit_email_template_tag_groups', $tag_groups, $selected_key);
 ?>
 
 <!-- PAGE HEADER -->

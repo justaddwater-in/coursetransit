@@ -7,6 +7,7 @@ use CourseTransit\Controllers\SettingsController;
 use CourseTransit\Controllers\EmailsController;
 use CourseTransit\Controllers\InstructorController;
 use CourseTransit\Controllers\LogsController;
+use CourseTransit\Controllers\EnrollmentsController;
 
 add_action('wp_ajax_coursetransit_sync_courses', function () {
     (new CoursesController())->sync();
@@ -155,6 +156,19 @@ add_action('wp_ajax_coursetransit_save_instructor', fn() => (new InstructorContr
 add_action('wp_ajax_coursetransit_get_instructor', fn() => (new InstructorController())->get());
 add_action('wp_ajax_coursetransit_instructor_courses', function () {
     (new InstructorController())->coursesList();
+});
+
+add_action('wp_ajax_coursetransit_enrollments_table', function () {
+    (new EnrollmentsController())->table();
+});
+add_action('wp_ajax_coursetransit_enrollments_sync_batch', function () {
+    (new EnrollmentsController())->syncBatch();
+});
+add_action('wp_ajax_coursetransit_enrollment_action', function () {
+    (new EnrollmentsController())->action();
+});
+add_action('wp_ajax_coursetransit_enrollment_user_courses', function () {
+    (new EnrollmentsController())->userCourses();
 });
 
 add_action('wp_ajax_coursetransit_logs_table', function () {

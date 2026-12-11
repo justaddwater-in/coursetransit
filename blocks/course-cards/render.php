@@ -158,7 +158,9 @@ foreach ($courses as $course) {
         $product_ids = get_posts([
             'post_type' => 'product',
             'post_status' => ['publish', 'draft', 'pending', 'private'],
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Required indexed metadata lookup for stale/missing CourseTransit mapping; bounded to one result.
             'meta_key' => '_coursetransit_moodle_id',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Lookup uses the current course Moodle ID and is bounded to one result.
             'meta_value' => (string) $moodle_id,
             'fields' => 'ids',
             'posts_per_page' => 1,

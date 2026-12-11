@@ -1,10 +1,10 @@
-=== CourseTransit ===
+=== CourseTransit - Easy WordPress Moodle Integration ===
 Contributors: justaddwater
 Tags: moodle, woocommerce, lms, elearning, course enrollment
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.txt
 
@@ -35,7 +35,49 @@ No manual enrollment. No toggling between platforms. Just a clean, reliable Mood
 * 📊 **Unified dashboard** — view revenue, orders, courses, and enrollments in one place
 * 🔍 **Activity logs & connection testing** — built-in tools to monitor sync activity and troubleshoot connectivity
 * 🔒 **Secure token-based communication** — all data between WordPress and Moodle is transmitted via authenticated API tokens
+* 📈 **Course completion progress** — display Moodle course completion progress to learners through WordPress
+* 👥 **Learner and enrollment management** — synchronize learners from Moodle, view their enrolled courses, and manually enrol or unenrol learners
 * ✨ **Clean admin UI** — purpose-built interface, not a generic settings dump
+
+**Course and Learner Management**
+
+CourseTransit keeps the main course-selling workflow connected across WordPress, WooCommerce, and Moodle:
+
+* Import your existing Moodle course catalog instead of recreating courses in WordPress.
+* Review synchronized courses and their linked WooCommerce products from the WordPress admin area.
+* Run course synchronization again when course information changes in Moodle.
+* Manage learner records synchronized from Moodle through the Enrollments screen.
+* Open a learner record to review their enrolled Moodle courses.
+* Use the available Enrol and Unenrol actions to manage an individual learner's course access.
+* Display Moodle course completion progress to learners through supported CourseTransit blocks.
+
+**Blocks**
+
+CourseTransit includes four Gutenberg blocks to help you display courses and learner information on your WordPress site:
+
+* **CT My Courses** — display courses enrolled by the current learner.
+* **CT Courses** — display CourseTransit courses as responsive cards.
+* **CT Course Overview** — display a single-course overview with its image, course details, price, learner progress, and course link.
+* **CT Dashboard** — display a learner dashboard with course and account information.
+
+Add these blocks through the WordPress block editor when building pages for your course catalog or learner area. The CT Courses block also provides settings for presenting course cards, including sorting, category and instructor filters, columns, and image options.
+
+**CourseTransit Pro – Unlock Advanced Features**
+
+Extend CourseTransit with advanced tools for managing Moodle courses, learner access, and WooCommerce sales.
+
+* **Selective & Automatic Course Synchronization** — choose which Moodle courses to synchronize and keep them updated automatically.
+* **Programs Management** — create and manage Moodle cohorts from WordPress.
+* **Membership and Cohort Sync** — sync learner access with Moodle cohorts, view access status, activity history, and membership records, with support for renewals, cancellations, reactivation, and access removal.
+* **Bulk Purchasing and License Management** — sell course seats in bulk, manage available licenses, and assign seats to learners.
+* **Course Bundles** — combine multiple courses into WooCommerce bundle products.
+* **Quote Requests** — manage quotation requests for course purchases.
+* **Moodle Pro Integration and Single Sign-On (SSO)** — connect the Pro Moodle integration and enable single sign-on between WordPress and Moodle.
+* **Pro Enrollment and Email Extensions** — extend enrollment workflows and email notifications.
+
+CourseTransit Pro is designed for sites that need more control over course availability, purchasing, and learner access. For example, Programs can be connected to WooCommerce products, while bulk license tools support selling multiple learner seats and assigning those seats to learners. Subscription-based Program products can use WooCommerce Subscriptions to manage recurring payments and related access workflows.
+
+[Explore CourseTransit Pro](https://justaddwater.in/products/coursetransit-wordpress-moodle-integration/#pricing)
 
 **Who Is This For?**
 
@@ -55,6 +97,8 @@ If you are migrating from Edwiser or MooWoodle, feel free to reach support if yo
 * WooCommerce (installed and active)
 * A self-hosted Moodle site (any recent version)
 * The free [CourseTransit Moodle companion plugin](https://moodle.org/plugins/auth_coursetransit)
+* CourseTransit Pro is an optional paid add-on for users who need its advanced features.
+* WooCommerce Subscriptions is required only if you use subscription-based Program products with CourseTransit Pro.
 
 == Installation ==
 
@@ -109,6 +153,42 @@ No. CourseTransit provides a guided setup wizard and an intuitive admin interfac
 
 Visit the [CourseTransit product page](https://justaddwater.in/products/coursetransit-wordpress-moodle-integration/) for documentation, use cases, and support options.
 
+= Can I manage learners and their course enrollments from WordPress? =
+
+Yes. The Enrollments screen lets you synchronize the learner list from Moodle, view a learner's enrolled courses, and use the available Enrol or Unenrol actions for individual courses.
+
+= Can learners see their course progress on my WordPress site? =
+
+CourseTransit supports displaying Moodle course completion progress through its supported learner-facing blocks. The progress information is based on the data available from Moodle.
+
+= Can I display my courses on WordPress pages? =
+
+Yes. Use the CT Courses block to display course cards, or use the learner-focused blocks to show a logged-in learner's courses and dashboard information.
+
+= Can I update course information after the initial synchronization? =
+
+Yes. Run course synchronization again from the CourseTransit admin area to retrieve supported course information from Moodle.
+
+= What are Programs in CourseTransit Pro? =
+
+Programs use cohort sync to manage Moodle cohort-based access from WordPress and connect that access to WooCommerce products. See the [CourseTransit Pro product page](https://justaddwater.in/products/coursetransit-wordpress-moodle-integration/#pricing) for the available options.
+
+= Can I sell multiple learner seats with CourseTransit? =
+
+CourseTransit Pro includes bulk purchasing and license management features for selling seats and assigning them to learners.
+
+= Do I need WooCommerce Subscriptions? =
+
+Only if you plan to use subscription-based Program products with CourseTransit Pro. It is not required for ordinary one-time course purchases.
+
+= What additional features does CourseTransit Pro provide? =
+
+CourseTransit Pro adds advanced capabilities such as selective and automatic course synchronization, Programs and subscription-based access, bulk purchasing and license management, course bundles, quote requests, Moodle single sign-on, and extended enrollment workflows. See the [CourseTransit Pro product page](https://justaddwater.in/products/coursetransit-wordpress-moodle-integration/#pricing) for details.
+
+= Do I need CourseTransit Pro to use CourseTransit? =
+
+No. CourseTransit Free works independently with the required WooCommerce and Moodle companion plugin. CourseTransit Pro is an optional add-on for users who need its additional features.
+
 == Screenshots ==
 
 1. Dashboard with revenue, orders, course statistics, and recent activity.
@@ -123,8 +203,27 @@ Visit the [CourseTransit product page](https://justaddwater.in/products/coursetr
 10. Configure synchronization settings including enrollment period, product status, content sync, and missing course behaviour.
 11. Add the CT Courses block to any page and configure sorting, category, instructor, columns, and image options from the block settings.
 12. CourseTransit course cards rendered on the live site, showing pricing and a direct link to each course.
+13. Manage learners synced from Moodle, view their enrolled courses, and enrol or unenrol individual learners from the Enrollments screen.
+14. Pro: Create Programs and manage Moodle cohort sync from WordPress, linking learner access to WooCommerce products.
+15. Pro: Combine multiple Moodle courses into WooCommerce bundle products from the Bundles screen.
+16. Pro: Customers who buy seats in bulk can view their available licenses and assign course seats to learners from their account.
 
 == Changelog ==
+
+= 2.2.0 =
+* Added Enrollments management with a learner index synced manually from Moodle.
+* Added learner-level enrolled course counts.
+* Added a Manage drawer to view a learner's current Moodle courses.
+* Added individual Enrol and Unenrol actions with SweetAlert confirmation.
+* Added learner ID lookup by email as a fallback and returned the authoritative Moodle user ID for course actions.
+* Improved enrollment synchronization, learner lookup, and drawer interactions.
+* Matched the Sync Enrollments button placement and styling to the Instructors screen.
+
+= 2.1.2 =
+* Improved admin asset loading and shared course-picker handling.
+* Improved Orders and Email Templates screen presentation and navigation.
+* Improved WooCommerce integration handling and compatibility.
+* Refined logging to focus on warnings and errors, reducing routine log noise.
 
 = 2.1.1 =
 
@@ -206,6 +305,11 @@ Visit the [CourseTransit product page](https://justaddwater.in/products/coursetr
 * Activity logging and connection testing
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+
+Adds the Enrollments screen with manual Moodle learner synchronization, learner course counts, a Manage drawer, and individual Enrol/Unenrol actions with confirmation dialogs.
+
 
 = 2.1.1 =
 

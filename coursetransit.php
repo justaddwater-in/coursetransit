@@ -3,7 +3,7 @@
  * Plugin Name: CourseTransit
  * Plugin URI: https://justaddwater.in/products/coursetransit-wordpress-moodle-integration/
  * Description: A WooCommerce integration for Moodle that syncs courses and helps manage online course sales from WordPress.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: JustAddWater
  * Author URI: https://justaddwater.in/
  * License: GPLv3 or later
@@ -27,7 +27,7 @@ if (!defined('COURSETRANSIT_FILE')) {
 define('COURSETRANSIT_PATH', plugin_dir_path(__FILE__));
 define('COURSETRANSIT_URL', plugin_dir_url(__FILE__));
 define('COURSETRANSIT_ASSETS_URL', plugin_dir_url(__FILE__) . 'assets/');
-define('COURSETRANSIT_VERSION', '2.1.1');
+define('COURSETRANSIT_VERSION', '2.2.0');
 
 // Public Core API version used by extensions such as CourseTransit Pro.
 if (!defined('COURSETRANSIT_API_VERSION')) {
@@ -125,6 +125,13 @@ register_activation_hook(__FILE__, function () {
     delete_option('coursetransit_install_consent_result');
 
     ob_end_clean();
+});
+
+// Run safe dbDelta upgrades for existing installations after plugin updates.
+add_action('admin_init', function () {
+    if (get_option('coursetransit_db_version') !== Installer::DB_VERSION) {
+        Installer::run();
+    }
 });
 
 add_filter('admin_body_class', function ($classes) {
@@ -258,20 +265,23 @@ add_action('init', function () {
 
     if (class_exists('WooCommerce')) {
         $courses_table = $wpdb->prefix . 'coursetransit_courses';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifiers are trusted WordPress core names and the CourseTransit table uses the WordPress prefix.
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL contains only trusted WordPress-prefixed table identifiers and fixed clauses; no user values are interpolated.
-        $category_rows = $wpdb->get_results(
+        $category_rows = wp_cache_get('ct_block_editor_categories_v1', 'coursetransit');
+        if (false === $category_rows) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Read-only taxonomy/custom-table join; result is cached immediately below.
+            $category_rows = $wpdb->get_results(
             "SELECT DISTINCT t.term_id, t.name
-             FROM {$wpdb->terms} AS t
-             INNER JOIN {$wpdb->term_taxonomy} AS tt ON tt.term_id = t.term_id
-             INNER JOIN {$wpdb->term_relationships} AS tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
-             INNER JOIN {$courses_table} AS c ON c.wc_product_id = tr.object_id
+             FROM " . esc_sql($wpdb->terms) . " AS t
+             INNER JOIN " . esc_sql($wpdb->term_taxonomy) . " AS tt ON tt.term_id = t.term_id
+             INNER JOIN " . esc_sql($wpdb->term_relationships) . " AS tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+             INNER JOIN " . esc_sql($courses_table) . " AS c ON c.wc_product_id = tr.object_id
              WHERE tt.taxonomy = 'product_cat'
                AND c.visible = 1
                AND c.last_sync_status = 'success'
              ORDER BY t.name ASC",
             ARRAY_A
-        );
+            );
+            wp_cache_set('ct_block_editor_categories_v1', $category_rows, 'coursetransit', 300);
+        }
 
         foreach ($category_rows as $row) {
             $course_cards_categories[] = [
@@ -285,20 +295,23 @@ add_action('init', function () {
     $map_table = $wpdb->prefix . 'coursetransit_instructor_course_map';
     $courses_table = $wpdb->prefix . 'coursetransit_courses';
 
-    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table identifiers are derived from the trusted WordPress prefix.
-    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL contains only trusted WordPress-prefixed table identifiers and fixed clauses; no user values are interpolated.
-    $instructor_rows = $wpdb->get_results(
+    $instructor_rows = wp_cache_get('ct_block_editor_instructors_v1', 'coursetransit');
+    if (false === $instructor_rows) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Read-only custom-table join; result is cached immediately below.
+        $instructor_rows = $wpdb->get_results(
         "SELECT DISTINCT i.id, i.name
-         FROM {$instructors_table} AS i
-         INNER JOIN {$map_table} AS m ON m.instructor_id = i.id
-         INNER JOIN {$courses_table} AS c ON c.id = m.course_id
+         FROM " . esc_sql($instructors_table) . " AS i
+         INNER JOIN " . esc_sql($map_table) . " AS m ON m.instructor_id = i.id
+         INNER JOIN " . esc_sql($courses_table) . " AS c ON c.id = m.course_id
          WHERE i.is_active = 1
            AND i.is_public = 1
            AND c.visible = 1
            AND c.last_sync_status = 'success'
          ORDER BY i.name ASC",
         ARRAY_A
-    );
+        );
+        wp_cache_set('ct_block_editor_instructors_v1', $instructor_rows, 'coursetransit', 300);
+    }
 
     foreach ($instructor_rows as $row) {
         $course_cards_instructors[] = [
@@ -332,22 +345,28 @@ add_action('wp_ajax_coursetransit_block_course_search', function () {
     global $wpdb;
     $search = isset($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
     $course_id = isset($_POST['course_id']) ? absint($_POST['course_id']) : 0;
-    $table = $wpdb->prefix . 'coursetransit_courses';
-    $posts = $wpdb->posts;
-    $where = ['c.moodle_id != %d'];
-    $params = [1];
-    if ($search !== '') {
-        $like = '%' . $wpdb->esc_like($search) . '%';
-        $where[] = '(c.fullname LIKE %s OR p.post_title LIKE %s)';
-        $params[] = $like; $params[] = $like;
-    }
-    if ($course_id > 0) { $where[] = 'c.id = %d'; $params[] = $course_id; }
-    $sql = "SELECT c.id AS course_id, c.wc_product_id AS product_id, c.fullname, p.post_title
-            FROM {$table} c
-            LEFT JOIN {$posts} p ON p.ID = c.wc_product_id AND p.post_type = 'product'
-            WHERE " . implode(' AND ', $where) . "
-            ORDER BY c.fullname ASC LIMIT 50";
-    $rows = $wpdb->get_results($wpdb->prepare($sql, $params), ARRAY_A);
+    $like = $search !== '' ? '%' . $wpdb->esc_like($search) . '%' : '';
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Authenticated live-search endpoint; caching would return stale search-dependent results.
+    $rows = $wpdb->get_results(
+        $wpdb->prepare(
+            "SELECT c.id AS course_id, c.wc_product_id AS product_id, c.fullname, p.post_title
+             FROM {$wpdb->prefix}coursetransit_courses AS c
+             LEFT JOIN {$wpdb->posts} AS p ON p.ID = c.wc_product_id AND p.post_type = %s
+             WHERE c.moodle_id != %d
+               AND (%s = '' OR c.fullname LIKE %s OR p.post_title LIKE %s)
+               AND (%d = 0 OR c.id = %d)
+             ORDER BY c.fullname ASC
+             LIMIT 50",
+            'product',
+            1,
+            $search,
+            $like,
+            $like,
+            $course_id,
+            $course_id
+        ),
+        ARRAY_A
+    );
     $data = [];
     foreach ((array) $rows as $row) {
         $title = trim((string) $row['fullname']);
@@ -374,42 +393,37 @@ add_action('rest_api_init', function () {
 
             $search = sanitize_text_field((string) $request->get_param('search'));
             $requested_course_id = absint($request->get_param('course_id'));
-            $limit  = 50;
-            $table  = $wpdb->prefix . 'coursetransit_courses';
-            $posts  = $wpdb->posts;
+            $like = $search !== '' ? '%' . $wpdb->esc_like($search) . '%' : '';
 
-            $where  = [
-                'c.visible = 1',
-                'c.last_sync_status = %s',
-                'c.moodle_id != %d',
-                'p.post_type = %s',
-                'p.post_status = %s',
-            ];
-            $params = ['success', 1, 'product', 'publish'];
-
-            if ($search !== '') {
-                $like = '%' . $wpdb->esc_like($search) . '%';
-                $where[] = '(c.fullname LIKE %s OR p.post_title LIKE %s)';
-                $params[] = $like;
-                $params[] = $like;
-            }
-
-            if ($requested_course_id > 0) {
-                $where[] = 'c.id = %d';
-                $params[] = $requested_course_id;
-            }
-
-            $sql = "SELECT c.id AS course_id, c.wc_product_id AS product_id, c.fullname, p.post_title
-                    FROM {$table} AS c
-                    INNER JOIN {$posts} AS p ON p.ID = c.wc_product_id
-                    WHERE " . implode(' AND ', $where) . "
-                    GROUP BY c.id, c.wc_product_id, c.fullname, p.post_title
-                    ORDER BY c.fullname ASC
-                    LIMIT {$limit}";
-
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.NotPrepared -- Values are prepared and limit is an integer allowlisted above.
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- SQL uses trusted table identifiers and every variable value is passed through prepare().
-            $rows = $wpdb->get_results($wpdb->prepare($sql, $params), ARRAY_A);
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Authenticated live-search endpoint; caching would return stale search-dependent results.
+            $rows = $wpdb->get_results(
+                $wpdb->prepare(
+                    "SELECT c.id AS course_id, c.wc_product_id AS product_id, c.fullname, p.post_title
+                     FROM {$wpdb->prefix}coursetransit_courses AS c
+                     INNER JOIN {$wpdb->posts} AS p ON p.ID = c.wc_product_id
+                     WHERE c.visible = %d
+                       AND c.last_sync_status = %s
+                       AND c.moodle_id != %d
+                       AND p.post_type = %s
+                       AND p.post_status = %s
+                       AND (%s = '' OR c.fullname LIKE %s OR p.post_title LIKE %s)
+                       AND (%d = 0 OR c.id = %d)
+                     GROUP BY c.id, c.wc_product_id, c.fullname, p.post_title
+                     ORDER BY c.fullname ASC
+                     LIMIT 50",
+                    1,
+                    'success',
+                    1,
+                    'product',
+                    'publish',
+                    $search,
+                    $like,
+                    $like,
+                    $requested_course_id,
+                    $requested_course_id
+                ),
+                ARRAY_A
+            );
             $data = [];
 
             foreach ((array) $rows as $row) {

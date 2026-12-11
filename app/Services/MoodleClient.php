@@ -391,7 +391,7 @@ class MoodleClient
             );
 
             throw new \RuntimeException(
-                'Unable to fetch Moodle course ' . $courseId . ': ' . $message
+                'Unable to fetch Moodle course. See CourseTransit logs for details.'
             );
         }
 
@@ -416,7 +416,7 @@ class MoodleClient
             );
 
             throw new \RuntimeException(
-                'Moodle course lookup failed with HTTP status ' . $status
+                'Moodle course lookup failed. See CourseTransit logs for the HTTP response details.'
             );
         }
 
@@ -454,8 +454,7 @@ class MoodleClient
             );
 
             throw new \RuntimeException(
-                'Moodle course lookup failed: ' .
-                sanitize_text_field((string) ($json['message'] ?? $json['error'] ?? 'Moodle API exception'))
+                'Moodle reported an error while looking up the course. See CourseTransit logs for details.'
             );
         }
 

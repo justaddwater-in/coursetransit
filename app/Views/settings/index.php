@@ -7,7 +7,7 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
 ?>
 
 <!-- PAGE HEADER -->
-<div class="page-header row no-gutters py-4" style="padding-top: 0 !important; padding-bottom: 0 !important;">
+<div class="page-header row no-gutters py-4 coursetransit-settings-page-header" style="padding-top: 0 !important; padding-bottom: 0 !important;">
     <div class="col-6">
         <h3 class="page-title">Settings</h3>
     </div>
@@ -56,7 +56,7 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
 </ul>
 
 <!-- CARD WITH TABS -->
-<div class="card" style="max-width: 100% !important;">
+<div class="card coursetransit-settings-card" style="max-width: 100% !important;">
 
     <!-- CARD BODY = TAB CONTENT -->
     <div class="card-body tab-content">
@@ -65,7 +65,7 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
         <div class="tab-pane fade show active" id="tab-general" role="tabpanel">
             <div class="row">
 
-                <div class="col-lg-6 col-md-12" style="margin-left: -30px;">
+                <div class="col-lg-6 col-md-12">
 
                     <!-- HEADING -->
                     <h5>
@@ -138,7 +138,7 @@ $coursetransit_pro_active = (bool) apply_filters('coursetransit_pro_active', fal
         <div class="tab-pane fade" id="tab-sync" role="tabpanel">
 
             <div class="row">
-                <div class="col-lg-12 coursetransit-sync-settings-wrapper" style="margin-left: -30px;">
+                <div class="col-lg-12 coursetransit-sync-settings-wrapper">
 
                     <h5>
                         Synchronization Settings

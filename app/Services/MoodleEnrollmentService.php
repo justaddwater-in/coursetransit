@@ -259,6 +259,176 @@ class MoodleEnrollmentService
         return true;
     }
 
+    /**
+     * Read Moodle's actual course roster for the CourseTransit Enrollments screen.
+     * The course ID must be a Moodle ID from the synced CourseTransit mapping.
+     */
+    public static function getCourseEnrolledUsers(int $moodle_course_id, int $limit = 50, int $offset = 0): array
+    {
+        $settings = get_option('coursetransit_settings', []);
+        $base = trim((string) ($settings['moodle_url'] ?? ''));
+        $token = trim((string) ($settings['moodle_token'] ?? ''));
+        if ($base === '' || $token === '' || $moodle_course_id < 2) {
+            return ['success' => false, 'error' => __('Moodle connection or course mapping is missing.', 'coursetransit')];
+        }
+
+        $limit = max(1, min(100, $limit));
+        $offset = max(0, $offset);
+        $result = self::call($base, $token, 'core_enrol_get_enrolled_users', [
+            'courseid' => $moodle_course_id,
+            'options' => [
+                ['name' => 'limitnumber', 'value' => $limit],
+                ['name' => 'limitfrom', 'value' => $offset],
+                ['name' => 'userfields', 'value' => 'id,fullname,email,firstname,lastname'],
+            ],
+        ]);
+        if (is_array($result) && isset($result['success']) && $result['success'] === false) {
+            return $result;
+        }
+        return is_array($result) ? $result : [];
+    }
+
+    /**
+     * Return the Moodle course IDs for a learner with one Moodle API request.
+     * This is used by the Enrollments drawer instead of downloading every course roster.
+     */
+    public static function getUserEnrolledCourses(int $user_id): array
+    {
+        $settings = get_option('coursetransit_settings', []);
+        $base = trim((string) ($settings['moodle_url'] ?? ''));
+        $token = trim((string) ($settings['moodle_token'] ?? ''));
+        if ($base === '' || $token === '' || $user_id < 1) {
+            return ['success' => false, 'error' => __('Moodle connection or learner is missing.', 'coursetransit')];
+        }
+
+        $courses = self::call($base, $token, 'core_enrol_get_users_courses', [
+            'userid' => $user_id,
+            'returnusercount' => 0,
+        ]);
+        if (is_array($courses) && isset($courses['success']) && $courses['success'] === false) {
+            return $courses;
+        }
+
+        $course_ids = [];
+        foreach ((array) $courses as $course) {
+            if (!empty($course['id'])) {
+                $course_ids[] = (int) $course['id'];
+            }
+        }
+        return array_values(array_unique($course_ids));
+    }
+
+    /** Find an existing Moodle account by email for the enrollment manager. */
+    public static function getMoodleUserByEmail(string $email): array
+    {
+        $settings = get_option('coursetransit_settings', []);
+        $base = trim((string) ($settings['moodle_url'] ?? ''));
+        $token = trim((string) ($settings['moodle_token'] ?? ''));
+        if ($base === '' || $token === '') {
+            return ['success' => false, 'error' => __('Moodle connection settings are missing.', 'coursetransit')];
+        }
+        $users = self::call($base, $token, 'core_user_get_users_by_field', [
+            'field' => 'email', 'values' => [sanitize_email($email)],
+        ]);
+        if (is_array($users) && isset($users['success']) && $users['success'] === false) {
+            return $users;
+        }
+        return is_array($users) && !empty($users[0]['id']) ? $users[0] : [];
+    }
+
+    /** Enrol an existing Moodle user by email into a mapped Moodle course. */
+    public static function manualEnrolByEmail(string $email, int $course_mapping_id): array
+    {
+        global $wpdb;
+        $email = sanitize_email($email);
+        if (!$email || !is_email($email)) {
+            return ['success' => false, 'error' => __('Enter a valid learner email address.', 'coursetransit')];
+        }
+
+        $course = $wpdb->get_row($wpdb->prepare(
+            "SELECT moodle_id FROM {$wpdb->prefix}coursetransit_courses WHERE id = %d AND moodle_id > 1 AND last_sync_status = %s",
+            $course_mapping_id,
+            'success'
+        ));
+        if (!$course) {
+            return ['success' => false, 'error' => __('Select a valid synced course.', 'coursetransit')];
+        }
+
+        $settings = get_option('coursetransit_settings', []);
+        $base = trim((string) ($settings['moodle_url'] ?? ''));
+        $token = trim((string) ($settings['moodle_token'] ?? ''));
+        if ($base === '' || $token === '') {
+            return ['success' => false, 'error' => __('Moodle connection settings are missing.', 'coursetransit')];
+        }
+
+        $users = self::call($base, $token, 'core_user_get_users_by_field', [
+            'field' => 'email', 'values' => [$email],
+        ]);
+        if (is_array($users) && isset($users['success']) && $users['success'] === false) {
+            return $users;
+        }
+        if (empty($users[0]['id'])) {
+            return ['success' => false, 'error' => __('No Moodle learner was found with that email. Create the learner in Moodle first.', 'coursetransit')];
+        }
+
+        $user_id = (int) $users[0]['id'];
+        $enrolled_course_ids = self::getUserEnrolledCourses($user_id);
+        if (isset($enrolled_course_ids['success']) && $enrolled_course_ids['success'] === false) {
+            return $enrolled_course_ids;
+        }
+        if (in_array((int) $course->moodle_id, (array) $enrolled_course_ids, true)) {
+            return ['success' => false, 'error' => __('This learner is already enrolled in the selected course.', 'coursetransit')];
+        }
+
+        $response = self::call($base, $token, 'enrol_manual_enrol_users', [
+            'enrolments' => [[
+                'roleid' => 5,
+                'userid' => $user_id,
+                'courseid' => (int) $course->moodle_id,
+                'timestart' => time(),
+            ]],
+        ]);
+        if (is_array($response) && isset($response['success']) && $response['success'] === false) {
+            return $response;
+        }
+        return ['success' => true, 'message' => __('Learner enrolled successfully.', 'coursetransit')];
+    }
+
+    /** Unenrol a Moodle learner from one mapped CourseTransit course only. */
+    public static function manualUnenrol(int $user_id, int $course_mapping_id): array
+    {
+        global $wpdb;
+        if ($user_id < 1) {
+            return ['success' => false, 'error' => __('Invalid learner.', 'coursetransit')];
+        }
+        $course = $wpdb->get_row($wpdb->prepare(
+            "SELECT moodle_id FROM {$wpdb->prefix}coursetransit_courses WHERE id = %d AND moodle_id > 1 AND last_sync_status = %s",
+            $course_mapping_id,
+            'success'
+        ));
+        if (!$course) {
+            return ['success' => false, 'error' => __('Select a valid synced course.', 'coursetransit')];
+        }
+        $settings = get_option('coursetransit_settings', []);
+        $base = trim((string) ($settings['moodle_url'] ?? ''));
+        $token = trim((string) ($settings['moodle_token'] ?? ''));
+        if ($base === '' || $token === '') {
+            return ['success' => false, 'error' => __('Moodle connection settings are missing.', 'coursetransit')];
+        }
+
+        $response = self::call($base, $token, 'enrol_manual_unenrol_users', [
+            'enrolments' => [[
+                'userid' => $user_id,
+                'courseid' => (int) $course->moodle_id,
+            ]],
+        ]);
+        if (is_array($response) && isset($response['success']) && $response['success'] === false) {
+            return $response;
+        }
+        return ['success' => true, 'message' => __('Learner unenrolled from this course.', 'coursetransit')];
+    }
+
+
     protected static function call(
         string $base,
         string $token,

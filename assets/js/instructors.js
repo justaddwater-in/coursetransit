@@ -140,19 +140,16 @@ jQuery(function ($) {
             });
 
             $select.trigger('change');
+            renderInstructorCoursePicker();
         });
     }
 
-    // Keep the existing instructor drawer/modal unchanged. Only attach the
-    // Select2 dropdown to the modal so it is not clipped by the modal body.
-    const $courseSelect = $('#ins-courses');
-    if ($courseSelect.length && $.fn.select2) {
-        $courseSelect.select2({
-            placeholder: 'Select courses',
-            width: '100%',
-            dropdownParent: $('#coursetransitInstructorModal'),
-            dropdownAutoWidth: false
-        });
+    // Reuse the shared CourseTransit course-picker component. The native select
+    // remains authoritative so the existing Instructor save request is unchanged.
+    function renderInstructorCoursePicker() {
+        const select = $('#ins-courses')[0];
+        if (!select || !window.CourseTransitCoursePicker) return;
+        window.CourseTransitCoursePicker.init(select);
     }
 
     $('#coursetransit-save-instructor').on('click', function () {
@@ -210,6 +207,7 @@ jQuery(function ($) {
         $('#ins-avatar-preview').attr('src', CourseTransitInstructors.default_avatar);
 
         $('#ins-courses').val(null).trigger('change');
+        renderInstructorCoursePicker();
         loadCourses([]);
 
         $('#coursetransit-instructor-form-wrap').removeClass('d-none');
@@ -240,6 +238,7 @@ jQuery(function ($) {
 
         // Select2 reset
         $('#ins-courses').val(null).trigger('change');
+        renderInstructorCoursePicker();
 
         // Loader hide
         $('#coursetransit-instructor-loading').hide();

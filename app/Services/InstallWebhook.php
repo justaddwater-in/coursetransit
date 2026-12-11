@@ -87,12 +87,9 @@ class InstallWebhook
         $status = get_option(self::OPTION_STATUS, false);
         $result = get_option(self::OPTION_RESULT, false);
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This is a sanitized redirect status for display only; it performs no state change and the action itself verifies its nonce.
-        $consent_result = isset($_GET['coursetransit_consent'])
-            ? sanitize_key(
-                wp_unslash($_GET['coursetransit_consent'])
-            )
-            : '';
+        // This is a display-only redirect flag. The state-changing consent action verifies its nonce.
+        $redirect_status = filter_input(INPUT_GET, 'coursetransit_consent', FILTER_UNSAFE_RAW);
+        $consent_result = is_string($redirect_status) ? sanitize_key($redirect_status) : '';
 
         if ($consent_result === 'sent') {
             ?>

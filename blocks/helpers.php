@@ -210,11 +210,11 @@ if (!function_exists('coursetransit_blocks_get_course_instructors')) {
 
         $map_table = $wpdb->prefix . 'coursetransit_instructor_course_map';
         $instructors_table = $wpdb->prefix . 'coursetransit_instructors';
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Trusted prefixed table identifiers cannot be SQL value placeholders; course ID is prepared and result is cached.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only custom-table join; result is cached immediately below.
         $rows = $wpdb->get_col($wpdb->prepare(
             "SELECT DISTINCT i.name
-             FROM {$map_table} AS m
-             INNER JOIN {$instructors_table} AS i ON i.id = m.instructor_id
+             FROM " . esc_sql($map_table) . " AS m
+             INNER JOIN " . esc_sql($instructors_table) . " AS i ON i.id = m.instructor_id
              WHERE m.course_id = %d
                AND i.is_active = 1
                AND i.is_public = 1
@@ -223,10 +223,10 @@ if (!function_exists('coursetransit_blocks_get_course_instructors')) {
         ));
 
         if (empty($rows)) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Trusted prefixed table identifier cannot be an SQL value placeholder; course ID is prepared and result is cached.
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Read-only fallback query; result is cached immediately below.
             $rows = $wpdb->get_col($wpdb->prepare(
                 "SELECT name
-                 FROM {$instructors_table}
+                 FROM " . esc_sql($instructors_table) . "
                  WHERE is_active = 1
                    AND is_public = 1
                    AND JSON_CONTAINS(courses, %s, '$')
