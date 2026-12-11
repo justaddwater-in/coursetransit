@@ -1137,3 +1137,25 @@ select.form-control:not([size]):not([multiple]) {
 .ct-instructor-courses a {
     text-decoration: underline;
 }
+
+/* Instructor course selection reuses the same compact picker layout as Link Courses. */
+#coursetransitInstructorModal .ct-course-picker { border:1px solid #dbe3ed; border-radius:8px; background:#fff; overflow:hidden; }
+#coursetransitInstructorModal .ct-course-picker-toolbar { display:flex; gap:8px; align-items:center; padding:8px; }
+#coursetransitInstructorModal .ct-course-picker-search { flex:1 1 160px; min-width:0; height:34px; }
+#coursetransitInstructorModal .ct-course-picker-visibility { flex:0 0 90px; height:34px; }
+#coursetransitInstructorModal .ct-course-picker-tabs { display:flex; gap:14px; padding:0 8px; border-bottom:1px solid #e5eaf0; }
+#coursetransitInstructorModal .ct-course-picker-tabs button { border:0; background:transparent; padding:8px 0; color:#64748b; cursor:pointer; font-size:12px; }
+#coursetransitInstructorModal .ct-course-picker-tabs button.is-active { color:#2271b1; border-bottom:2px solid #2271b1; font-weight:600; }
+#coursetransitInstructorModal .ct-course-picker-select-row { display:flex; justify-content:space-between; align-items:center; padding:7px 8px; border-bottom:1px solid #e5eaf0; font-size:12px; }
+#coursetransitInstructorModal .ct-course-picker-select-all { display:flex; align-items:center; gap:7px; margin:0; color:#334155; }
+#coursetransitInstructorModal .ct-course-picker-select-all-checkbox { margin:0; }
+#coursetransitInstructorModal .ct-course-picker-clear { border:0; background:transparent; color:#2271b1; padding:0; cursor:pointer; font-size:12px; }
+#coursetransitInstructorModal .ct-course-picker-list { max-height:240px; overflow:auto; padding:4px; }
+#coursetransitInstructorModal .ct-course-picker-item { display:flex; gap:9px; align-items:center; padding:8px; border-radius:4px; cursor:pointer; margin:0; }
+#coursetransitInstructorModal .ct-course-picker-item:hover { background:#f6f8fb; }
+#coursetransitInstructorModal .ct-course-picker-item.is-selected { background:#eef5ff; }
+#coursetransitInstructorModal .ct-course-picker-item input { margin:0; }
+#coursetransitInstructorModal .ct-course-picker-copy { flex:1; min-width:0; }
+#coursetransitInstructorModal .ct-course-picker-name { display:block; font-weight:500; color:#1e293b; }
+#coursetransitInstructorModal .ct-course-picker-empty { padding:16px 8px; text-align:center; color:#64748b; font-size:13px; }
+#ins-courses.ct-course-picker-source { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }

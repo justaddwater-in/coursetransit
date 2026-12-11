@@ -3,7 +3,7 @@ namespace CourseTransit;
 
 class Installer
 {
-    const DB_VERSION = '1.2.3';
+    const DB_VERSION = '1.2.6';
 
     public static function run()
     {
@@ -167,6 +167,31 @@ class Installer
 
         ) {$charset_collate};";
 
+        dbDelta($sql);
+
+        /**
+         * =========================
+         * Moodle Learner Index (learner-level only; no course enrollment rows)
+         * =========================
+         */
+        $learners_table = $wpdb->prefix . 'coursetransit_learners';
+        $sql = "CREATE TABLE {$learners_table} (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            moodle_user_id BIGINT UNSIGNED NOT NULL,
+            learner_name VARCHAR(255) NOT NULL DEFAULT '',
+            email VARCHAR(190) NOT NULL DEFAULT '',
+            learner_metadata LONGTEXT NULL,
+            course_count INT UNSIGNED NOT NULL DEFAULT 0,
+            sync_course_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            sync_token VARCHAR(64) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            PRIMARY KEY (id),
+            UNIQUE KEY moodle_user_id (moodle_user_id),
+            KEY learner_name (learner_name),
+            KEY email (email),
+            KEY sync_token (sync_token)
+        ) {$charset_collate};";
         dbDelta($sql);
 
         /**

@@ -7,6 +7,7 @@ use CourseTransit\Controllers\SettingsController;
 use CourseTransit\Controllers\OrdersController;
 use CourseTransit\Controllers\EmailsController;
 use CourseTransit\Controllers\InstructorController;
+use CourseTransit\Controllers\EnrollmentsController;
 
 class Route
 {
@@ -33,6 +34,7 @@ class Route
 
         Router::get('courses.table', CoursesController::class, 'table');
         Router::get('orders.index', OrdersController::class);
+        Router::get('enrollments.index', EnrollmentsController::class);
 
         // Allow add-ons to register additional routes without replacing the
         // Core Route class. Email extensions should use the email template

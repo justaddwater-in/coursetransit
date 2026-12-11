@@ -99,6 +99,21 @@ add_action('admin_enqueue_scripts', function () {
 
     \CourseTransit\Helpers\Assets::load();
 
+    $route = '';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin route check.
+    if (isset($_GET['route'])) {
+        $route = sanitize_text_field(wp_unslash($_GET['route']));
+    }
+    if ($route === 'enrollments.index') {
+        wp_enqueue_script(
+            'coursetransit-enrollments',
+            COURSETRANSIT_URL . 'assets/js/enrollments.js',
+            ['jquery', 'coursetransit-bootstrap', 'coursetransit-datatables'],
+            (string) filemtime(COURSETRANSIT_PATH . 'assets/js/enrollments.js'),
+            true
+        );
+    }
+
 }, 1);
 
 add_action('admin_enqueue_scripts', function () {

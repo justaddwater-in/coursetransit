@@ -168,6 +168,12 @@ class Assets
         // Email editor configuration is filterable so add-ons can add
         // templates without replacing the Core email controller or view.
         $email_options = \CourseTransit\Services\EmailTemplate::getTemplateOptions();
+        $email_tag_groups = apply_filters('coursetransit_email_template_tag_groups', [
+            'Recipient' => ['{first_name}', '{last_name}', '{email}', '{username}', '{password}'],
+            'Course' => ['{course_name}', '{bundle_name}', '{course_count}', '{course_list}'],
+            'Purchase & Quote' => ['{total_seats}', '{order_number}', '{quote_number}'],
+            'Account & Site' => ['{site_name}', '{login_url}', '{set_password_url}', '{my_licenses_url}', '{my_quotes_url}'],
+        ]);
         $email_tags = [];
         $email_preview = [];
         $preview_email = wp_get_current_user()->user_email ?: get_option('admin_email');
@@ -198,6 +204,7 @@ class Assets
                 'templates' => \CourseTransit\Services\EmailTemplate::getDefaultTemplates(),
                 'options' => $email_options,
                 'tags' => $email_tags,
+                'groups' => $email_tag_groups,
                 'preview' => $email_preview,
             ]
         );
@@ -227,9 +234,17 @@ class Assets
         );
 
         wp_enqueue_script(
+            'coursetransit-course-picker',
+            COURSETRANSIT_URL . 'assets/js/course-picker.js',
+            [],
+            $version,
+            true
+        );
+
+        wp_enqueue_script(
             'coursetransit-instructors',
             COURSETRANSIT_URL . 'assets/js/instructors.js',
-            ['jquery', 'coursetransit-select2', 'coursetransit-bootstrap'],
+            ['jquery', 'coursetransit-select2', 'coursetransit-bootstrap', 'coursetransit-course-picker'],
             $version,
             true
         );
@@ -287,6 +302,17 @@ class Assets
             COURSETRANSIT_URL . 'assets/js/sweetalert2.all.min.js',
             [],
             $version,
+            true
+        );
+
+        // Load the sidebar Pro promo after SweetAlert2 and bust caches per file change.
+        $promo_script_path = COURSETRANSIT_PATH . 'assets/js/pro-feature-promos.js';
+        $promo_script_version = file_exists($promo_script_path) ? (string) filemtime($promo_script_path) : $version;
+        wp_enqueue_script(
+            'coursetransit-pro-feature-promos',
+            COURSETRANSIT_URL . 'assets/js/pro-feature-promos.js',
+            ['jquery', 'coursetransit-sweetalert'],
+            $promo_script_version,
             true
         );
 

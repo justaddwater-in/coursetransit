@@ -42,12 +42,14 @@ document.addEventListener('DOMContentLoaded', function () {
     refreshCount();
 
     function renderTags(templateKey) {
-        const groups = {
-            'Recipient': ['{first_name}', '{last_name}', '{email}', '{username}', '{password}'],
-            'Course': ['{course_name}', '{bundle_name}', '{course_count}', '{course_list}'],
-            'Purchase & Quote': ['{total_seats}', '{order_number}', '{quote_number}'],
-            'Account & Site': ['{site_name}', '{login_url}', '{set_password_url}', '{my_licenses_url}', '{my_quotes_url}']
-        };
+        const groups = (typeof CourseTransitEmailConfig !== 'undefined' && CourseTransitEmailConfig.groups)
+            ? CourseTransitEmailConfig.groups
+            : {
+                'Recipient': ['{first_name}', '{last_name}', '{email}', '{username}', '{password}'],
+                'Course': ['{course_name}', '{bundle_name}', '{course_count}', '{course_list}'],
+                'Purchase & Quote': ['{total_seats}', '{order_number}', '{quote_number}'],
+                'Account & Site': ['{site_name}', '{login_url}', '{set_password_url}', '{my_licenses_url}', '{my_quotes_url}']
+            };
         const tags = (typeof CourseTransitEmailConfig !== 'undefined' && CourseTransitEmailConfig.tags && CourseTransitEmailConfig.tags[templateKey]) || {};
         const holder = document.getElementById('coursetransit-tag-groups');
         if (!holder) return;

@@ -26,7 +26,51 @@ class Logger
         string $status = self::STATUS_SUCCESS
     ): void {
 
-        // Debug disabled.
+        // Keep the log table focused on actionable warnings and errors.
+        // Older call sites use the generic log() method for both failures
+        // and routine activity, so infer severity for known failure titles.
+        $title_key = strtolower($title);
+        $failure_markers = [
+            'failed', 'failure', 'error', 'exception', 'invalid',
+            'rejected', 'timeout', 'wp_error', 'http_error',
+        ];
+        $warning_markers = [
+            'warning', 'blocked', 'missing', 'unavailable',
+            'skipped', 'not found',
+        ];
+
+        if ($level === self::LEVEL_DEBUG || $level === self::LEVEL_INFO) {
+            $is_failure = $status === self::STATUS_FAILED;
+
+            foreach ($failure_markers as $marker) {
+                if (strpos($title_key, $marker) !== false) {
+                    $is_failure = true;
+                    break;
+                }
+            }
+
+            if ($is_failure) {
+                $level = self::LEVEL_ERROR;
+                $status = self::STATUS_FAILED;
+            } else {
+                $is_warning = false;
+                foreach ($warning_markers as $marker) {
+                    if (strpos($title_key, $marker) !== false) {
+                        $is_warning = true;
+                        break;
+                    }
+                }
+
+                if (!$is_warning) {
+                    return;
+                }
+
+                $level = self::LEVEL_WARNING;
+                $status = self::STATUS_WARNING;
+            }
+        }
+
+        // Respect the existing logging enable/disable setting.
         $settings = get_option(
             'coursetransit_log_settings',
             []

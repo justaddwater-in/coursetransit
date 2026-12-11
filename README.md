@@ -398,7 +398,33 @@ Check:
 
 ---
 
+# Upgrade Notice
+
+### 2.2.0
+
+Adds the Enrollments screen with manual Moodle learner sync, learner avatars and course counts, a Manage drawer, and individual Enrol/Unenrol actions with confirmation dialogs. Profile images are cached locally in WordPress when successfully downloaded.
+
+---
+
 # Changelog
+
+### 2.2.0
+
+- Added Enrollments management with a learner index synced manually from Moodle.
+- Added learner avatars, local profile-image caching, and learner-level enrolled course counts.
+- Added a Manage drawer to view a learner's current Moodle courses.
+- Added individual Enrol and Unenrol actions with SweetAlert confirmation.
+- Added learner ID lookup by email as a fallback and authoritative Moodle user ID handling for course actions.
+- Improved enrollment sync, learner lookup, drawer interactions, and avatar handling.
+- Matched the Sync Enrollments button placement and styling to the Instructors screen.
+
+### 2.1.2
+
+- Improved admin asset loading and shared course-picker handling.
+- Improved Orders and Email Templates screen presentation and navigation.
+- Improved WooCommerce integration handling and compatibility.
+- Refined logging to focus on warnings and errors, reducing routine log noise.
+
 
 ### 2.1.1
 
@@ -495,3 +521,8 @@ Website:
 
 ### Gutenberg Blocks Progress
 The learner blocks currently use deterministic demo progress. Future Moodle completion data can be supplied through the `coursetransit_course_progress` filter without changing block markup.
+
+
+## Payment event notes
+- Added a shared WooCommerce-confirmed payment event for CourseTransit extensions, including initial and renewal order context.
+- Kept payment verification and subscription entitlement processing separate; no new webhook endpoint or order-status override was introduced.
